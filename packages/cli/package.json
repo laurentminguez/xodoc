@@ -1,0 +1,16 @@
+{
+  "name": "@xodoc/cli",
+  "version": "0.1.0",
+  "description": "Command-line tool for XODOC files: create, validate, verify, inspect, export.",
+  "type": "module",
+  "bin": {
+    "xodoc": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@xodoc/core": "0.1.0",
+    "@xodoc/render": "0.1.0"
+  }
+}

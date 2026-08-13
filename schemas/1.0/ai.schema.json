@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xodoc.org/1.0/ai.schema.json",
+  "title": "XODOC ai.json",
+  "description": "The AI layer: machine-readable self-description so any LLM or agent can act on the document instantly — no OCR, no chunking guesswork, no schema discovery. Everything here is ADVISORY metadata, never the source of truth; content.json and fields.json remain authoritative and this layer can always be regenerated from them. Unknown properties MUST be preserved.",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "object",
+      "properties": {
+        "short": { "type": "string" },
+        "long": { "type": "string" },
+        "generatedBy": { "type": "string", "description": "Model or system that produced the summary." },
+        "at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "properties": {
+        "docType": {
+          "type": "string",
+          "description": "Dotted taxonomy, e.g. 'real_estate.purchase_agreement'."
+        },
+        "jurisdiction": { "type": "string", "description": "e.g. 'US-FL'." },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "description": "Extracted parties, dates, amounts, obligations — each linked to a block id for provenance.",
+      "items": {
+        "type": "object",
+        "required": ["type", "value"],
+        "properties": {
+          "type": { "type": "string", "description": "e.g. party, property, deadline, amount, obligation." },
+          "value": { "type": "string" },
+          "role": { "type": "string" },
+          "blockRef": { "type": "string", "description": "id of the block this entity was extracted from." },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "promptHints": {
+      "type": "object",
+      "description": "The document tells the AI how to help with it — the signature XODOC idea.",
+      "properties": {
+        "fillGuidance": { "type": "string" },
+        "riskFlags": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "embeddings": {
+      "type": "object",
+      "properties": {
+        "model": { "type": "string" },
+        "ref": { "type": "string", "description": "Container path, e.g. 'assets/embeddings.bin'." },
+        "granularity": { "type": "string", "enum": ["document", "section", "block"] },
+        "dimensions": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "conversationLog": {
+      "type": "array",
+      "description": "Optional record of AI interactions with this document.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "actor": { "type": "string" },
+          "action": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

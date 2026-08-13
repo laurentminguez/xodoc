@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xodoc.org/1.0/audit.schema.json",
+  "title": "XODOC audit.json",
+  "description": "Provenance and signing events as an append-only, hash-chained log inside the container. Each event includes the SHA-256 of the document state at that moment (docHash) and the hash of the previous event (prevHash), so any tampering after signature is detectable by any reader. For legal execution the exported PDF (with certificate page generated from this file) is the court-friendly artifact; the .xodoc remains the living master record. Unknown properties MUST be preserved.",
+  "type": "object",
+  "required": ["chain"],
+  "properties": {
+    "chain": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["seq", "event", "at", "docHash"],
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1, "description": "1-based, strictly increasing by 1." },
+          "event": {
+            "type": "string",
+            "description": "Well-known events: created, sent, viewed, filled, signed, declined, voided, completed, reconciled. Producers MAY append namespaced custom events (e.g. 'x-xosign.resent')."
+          },
+          "at": { "type": "string", "format": "date-time" },
+          "actor": { "type": "string", "description": "Email or system identity that caused the event." },
+          "role": { "type": "string", "description": "Role id from fields.json, for signing events." },
+          "field": { "type": "string", "description": "Field id, for filled/signed events." },
+          "to": { "description": "Recipient(s), for sent events.", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+          "channel": { "type": "string", "description": "Delivery channel for sent events, e.g. email, sms." },
+          "method": { "type": "string", "description": "Signature capture method: drawn, typed, uploaded." },
+          "ip": { "type": "string" },
+          "userAgent": { "type": "string" },
+          "reason": { "type": "string", "description": "For declined/voided events." },
+          "valueHash": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Hash of a filled value when the raw value is sensitive." },
+          "docHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 of the canonical document state (content.json + fields.json) at event time."
+          },
+          "prevHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 of the previous chain entry's canonical JSON. Required for every event after the first."
+          }
+        }
+      }
+    },
+    "certificates": {
+      "type": "array",
+      "description": "Optional PKI / eIDAS-style attachments.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "ref": { "type": "string", "description": "Container path into assets/." },
+          "issuer": { "type": "string" }
+        }
+      }
+    }
+  }
+}

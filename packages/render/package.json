@@ -1,0 +1,20 @@
+{
+  "name": "@xodoc/render",
+  "version": "0.1.0",
+  "description": "XODOC renderers: Markdown (the LLM ingestion path) and standalone themed HTML. PDF and DOCX renderers arrive in later phases.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@xodoc/core": "0.1.0"
+  }
+}

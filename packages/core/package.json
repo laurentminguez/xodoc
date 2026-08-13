@@ -1,0 +1,22 @@
+{
+  "name": "@xodoc/core",
+  "version": "0.1.0",
+  "description": "XODOC container read/write/verify — the reference implementation of the XODOC standard. A .xodoc is a ZIP of schema-validated JSON.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "fflate": "^0.8.2"
+  }
+}

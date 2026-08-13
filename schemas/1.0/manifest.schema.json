@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xodoc.org/1.0/manifest.schema.json",
+  "title": "XODOC manifest.json",
+  "description": "Required container manifest: format version, document identity, document class, file inventory with SHA-256 hashes. The manifest is how any reader verifies integrity before trusting content. Unknown properties MUST be preserved by readers and writers (forward compatibility).",
+  "type": "object",
+  "required": ["xodoc", "id", "class", "created", "files"],
+  "properties": {
+    "xodoc": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$",
+      "description": "XODOC format version this container conforms to."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^xod_[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$",
+      "description": "Globally unique document id: 'xod_' + ULID."
+    },
+    "class": {
+      "type": "string",
+      "enum": ["native", "wrapped"],
+      "description": "Document class. 'wrapped' preserves an original (e.g. PDF) in fidelity/ as the render source; 'native' is born structured."
+    },
+    "title": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "modified": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string",
+      "description": "Producing application and version, e.g. 'XOsign/2.4' or '@xodoc/core/0.1.0'."
+    },
+    "language": {
+      "type": "string",
+      "description": "BCP 47 language tag, e.g. 'en-US'."
+    },
+    "files": {
+      "type": "array",
+      "description": "Inventory of every member file in the container except the manifest itself.",
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Container-relative path, forward slashes, no leading slash."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Lowercase hex SHA-256 of the member file's bytes."
+          },
+          "media": {
+            "type": "string",
+            "description": "Optional MIME type of the member."
+          }
+        }
+      }
+    },
+    "fidelity": {
+      "type": "object",
+      "description": "Wrapped-class metadata about the preserved original.",
+      "properties": {
+        "original": {
+          "type": "string",
+          "description": "Container path of the preserved original, e.g. 'fidelity/original.pdf'."
+        },
+        "pageCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "renderHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Carrier integrity rule (spec §9.3): SHA-256 of the visible render generated alongside this container, so any reader can detect a visible layer modified outside the system."
+    },
+    "extensions": {
+      "type": "array",
+      "description": "Forward-compatibility namespace list. Producers declare extension namespaces they wrote (e.g. 'x-xosign').",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

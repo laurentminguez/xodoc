@@ -1,0 +1,22 @@
+{
+  "name": "xodoc-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "XODOC — the universal smart document format (.xodoc). Monorepo for the container schemas, core library, renderers, and CLI.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "gen:schemas": "node scripts/embed-schemas.mjs",
+    "build": "npm run gen:schemas && tsc -b packages/core packages/render packages/cli",
+    "test": "npm run build && vitest run",
+    "example": "npm run build && node examples/purchase-agreement/build.mjs",
+    "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "typescript": "^6.0.0",
+    "vitest": "^4.0.0"
+  }
+}
