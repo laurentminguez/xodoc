@@ -1,9 +1,8 @@
 XODOC
 The Universal Smart Document Format
 Container & File Format Specification — v1.0 Draft
-Prepared for: Josh / Aeriox Development Team
-Prepared by: Laurent Minguez — Laurent & Partners
-August 2026 — Confidential
+Working Draft
+August 2026
 
 # Table of Contents
 
@@ -169,7 +168,7 @@ Rendering hints keep visual output consistent across targets without polluting t
 XODOC records provenance and signing events as an append-only, hash-chained log inside the container. Each event includes the SHA-256 of the document state at that moment, so any tampering after signature is detectable by any reader.
 {
 "chain": [
-{ "seq": 1, "event": "created",  "at": "…", "actor": "laurent@…",
+{ "seq": 1, "event": "created",  "at": "…", "actor": "sender@…",
 "docHash": "…" },
 { "seq": 2, "event": "sent",     "to": "buyer@…", "docHash": "…" },
 { "seq": 3, "event": "signed",   "role": "buyer", "field": "buyer_sig",
@@ -223,7 +222,7 @@ A file format only becomes a universal source of truth if it opens everywhere pe
 In every carrier, the embedded container is authoritative and the visible render is a projection. The manifest binds them: it records the SHA-256 of the render at generation time, and the render carries the container id and content hash in its metadata. Any XODOC reader can therefore detect instantly whether a visible layer was modified outside the system — the document cannot silently fork from its own truth. Round-trip flow: a Word user edits the DOCX carrier normally; on re-import, XOsign diffs the visible layer against the container, reconciles changes into content.json, appends an audit event, and regenerates the render hash.
 ## 9.4 What This Means for Adoption
 Recipients never need to know XODOC exists. They receive what looks like a normal PDF or Word document and it behaves exactly as expected. The moment the file touches an XODOC-aware surface — XOsign, a plugin, an AI agent — the smart layer unlocks: fields, logic, entities, audit chain, instant LLM comprehension. Positioning statement: every XODOC is also a perfect PDF; every PDF can become an XODOC. Zero-friction distribution is the wedge that lets a new format win.
-# 10. Reference Implementation (for Josh / Aeriox)
+# 10. Reference Implementation
 Recommended architecture, aligned to the existing stack (Supabase, Next.js/Vercel, Claude API, Make.com):
 ## 9.1 Components
 - @xodoc/core (TypeScript, open-sourceable): container read/write (JSZip), JSON Schema validation for all five JSON files, block-tree utilities, hash/verify. This package IS the standard.
@@ -249,4 +248,4 @@ Every JSON file in the container is governed by a published JSON Schema (schemas
 - PDF render engine v1: Chromium print pipeline (fast to ship, slightly heavier) vs. dedicated layout engine (deterministic, more work). Recommend Chromium for v1.
 - Embeddings model and storage format for assets/embeddings.bin.
 - Legal review of audit chain design against ESIGN/UETA evidence standards.
-Next step: review with Josh, lock Phase 0 scope, and freeze the v1.0 JSON Schemas. Once schemas are frozen, XOsign integration work can proceed in parallel with the import pipeline.
+Next step: review, lock Phase 0 scope, and freeze the v1.0 JSON Schemas. Once schemas are frozen, XOsign integration work can proceed in parallel with the import pipeline.
