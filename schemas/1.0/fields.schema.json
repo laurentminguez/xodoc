@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xodoc.org/1.0/fields.schema.json",
+  "title": "XODOC fields.json",
+  "description": "The interactive field layer — XODOC's AcroForm equivalent, but declarative, JSON-native, and wired for conditional logic. Fields bind to abstract roles; applications bind roles to actual people per envelope, so the file stays reusable as a template. Unknown properties MUST be preserved; producer-specific attributes belong in an extension namespace such as 'x-xosign'.",
+  "type": "object",
+  "required": ["fields"],
+  "properties": {
+    "fields": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/field" }
+    },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role" }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text", "textarea", "number", "currency", "date", "time", "email", "phone",
+            "checkbox", "radioGroup", "dropdown", "multiSelect",
+            "signature", "initials", "dateSigned",
+            "attachment", "computed"
+          ]
+        },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "required": { "type": "boolean", "default": false },
+        "role": { "type": "string", "description": "id of a role in roles[]; who fills/signs this field." },
+        "options": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["value"],
+                "properties": {
+                  "value": { "type": "string" },
+                  "label": { "type": "string" }
+                }
+              }
+            ]
+          },
+          "description": "For radioGroup, dropdown, multiSelect."
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "minLength": { "type": "integer", "minimum": 0 },
+            "maxLength": { "type": "integer", "minimum": 0 },
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "pattern": { "type": "string", "description": "ECMAScript regular expression." },
+            "message": { "type": "string", "description": "Human message shown on validation failure." }
+          }
+        },
+        "visibleWhen": { "$ref": "#/$defs/condition" },
+        "requiredWhen": { "$ref": "#/$defs/condition" },
+        "placement": {
+          "type": "object",
+          "description": "Where the field renders. 'inline' fields appear at their fieldAnchor in content.json; 'overlay' fields are positioned absolutely over a page of the wrapped original (the e-signature model).",
+          "required": ["mode"],
+          "properties": {
+            "mode": { "type": "string", "enum": ["inline", "overlay"] },
+            "page": { "type": "integer", "minimum": 1, "description": "1-based page number (overlay mode)." },
+            "x": { "type": "number", "description": "PDF points (72/inch), origin top-left, y increases downward." },
+            "y": { "type": "number" },
+            "w": { "type": "number" },
+            "h": { "type": "number" }
+          }
+        },
+        "formula": {
+          "type": "string",
+          "description": "For computed fields: expression over other field ids, evaluated at render/fill time."
+        },
+        "currency": { "type": "string", "description": "ISO 4217 code for currency fields, e.g. 'USD'." },
+        "default": {},
+        "value": {
+          "description": "Filled value. Written back at completion; absent on templates."
+        },
+        "valueHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Optional SHA-256 of the value for sensitive fields whose raw value is withheld from audit payloads."
+        }
+      }
+    },
+    "role": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Stable role key — the role, never the person." },
+        "label": { "type": "string" },
+        "order": { "type": "integer", "minimum": 1, "description": "Signing order; equal values sign in parallel." },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["view", "fill", "sign", "approve"] }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": ["field"],
+      "properties": {
+        "field": { "type": "string" },
+        "equals": {},
+        "notEquals": {},
+        "in": { "type": "array" },
+        "notIn": { "type": "array" },
+        "greaterThan": { "type": "number" },
+        "lessThan": { "type": "number" },
+        "isEmpty": { "type": "boolean" },
+        "isChecked": { "type": "boolean" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["when", "then"],
+      "properties": {
+        "when": { "$ref": "#/$defs/condition" },
+        "then": {
+          "type": "object",
+          "properties": {
+            "show": { "type": "array", "items": { "type": "string" }, "description": "Field ids or block ids to show." },
+            "hide": { "type": "array", "items": { "type": "string" } },
+            "require": { "type": "array", "items": { "type": "string" } },
+            "setValue": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Map of field id to value to set."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.xodoc.org/1.0/content.schema.json",
+  "title": "XODOC content.json",
+  "description": "The structured document tree. The body is a flat-to-nested tree of typed blocks; every block has a stable id enabling anchored comments, field placement, and partial updates. Text lives in clean runs so export to Markdown is a trivial tree walk. Unknown properties MUST be preserved (forward compatibility).",
+  "type": "object",
+  "required": ["blocks"],
+  "properties": {
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/block" }
+    }
+  },
+  "$defs": {
+    "run": {
+      "description": "An inline element: a styled text run, or an inline field anchor binding a fields.json field into the flow.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["text"],
+          "properties": {
+            "text": { "type": "string" },
+            "bold": { "type": "boolean" },
+            "italic": { "type": "boolean" },
+            "underline": { "type": "boolean" },
+            "strike": { "type": "boolean" },
+            "code": { "type": "boolean" },
+            "color": { "type": "string", "description": "CSS color, e.g. '#1F3557'." },
+            "href": { "type": "string", "description": "Makes the run a hyperlink." }
+          }
+        },
+        {
+          "required": ["type", "field"],
+          "properties": {
+            "type": { "const": "fieldAnchor" },
+            "field": { "type": "string", "description": "id of a field defined in fields.json." }
+          }
+        }
+      ]
+    },
+    "tableCell": {
+      "type": "object",
+      "properties": {
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+        "colspan": { "type": "integer", "minimum": 1 },
+        "rowspan": { "type": "integer", "minimum": 1 },
+        "align": { "type": "string", "enum": ["left", "center", "right"] }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable block id, unique within the document."
+        },
+        "type": {
+          "type": "string",
+          "description": "v1 core types: heading, paragraph, list, table, image, divider, pagebreak, section, clause, fieldAnchor, embed. Readers MUST preserve (and MAY skip rendering) unknown types.",
+          "enum": [
+            "heading",
+            "paragraph",
+            "list",
+            "table",
+            "image",
+            "divider",
+            "pagebreak",
+            "section",
+            "clause",
+            "fieldAnchor",
+            "embed"
+          ]
+        },
+        "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/block" },
+          "description": "Nested blocks (sections, list items' sub-lists, clause bodies)."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "heading" } } },
+          "then": {
+            "required": ["level"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 1, "maximum": 6 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "list" } } },
+          "then": {
+            "required": ["style", "items"],
+            "properties": {
+              "style": { "type": "string", "enum": ["bullet", "number", "check"] },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } },
+                    "checked": { "type": "boolean", "description": "Checklist variant only." },
+                    "children": { "type": "array", "items": { "$ref": "#/$defs/block" } }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "table" } } },
+          "then": {
+            "required": ["rows"],
+            "properties": {
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["cells"],
+                  "properties": {
+                    "cells": { "type": "array", "items": { "$ref": "#/$defs/tableCell" } }
+                  }
+                }
+              },
+              "headerRows": { "type": "integer", "minimum": 0 },
+              "columnWidths": {
+                "type": "array",
+                "items": { "type": "number" },
+                "description": "Relative or point widths; renderer-interpreted."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "image" } } },
+          "then": {
+            "required": ["src"],
+            "properties": {
+              "src": { "type": "string", "description": "Container path into assets/." },
+              "alt": { "type": "string" },
+              "width": { "type": "number" },
+              "height": { "type": "number" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "section" } } },
+          "then": {
+            "properties": {
+              "title": { "type": "string" },
+              "numbering": {
+                "type": "object",
+                "properties": {
+                  "scope": { "type": "string", "description": "Numbering scope id; child clauses number within it." },
+                  "start": { "type": "integer" }
+                }
+              },
+              "repeatable": { "type": "boolean", "description": "Region may be instantiated multiple times at fill time." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "clause" } } },
+          "then": {
+            "properties": {
+              "number": { "type": "string", "description": "Display number, e.g. '3.1'." },
+              "title": { "type": "string" },
+              "refs": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Block ids of cross-referenced clauses."
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fieldAnchor" } } },
+          "then": {
+            "required": ["field"],
+            "properties": {
+              "field": { "type": "string", "description": "id of a field defined in fields.json." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "embed" } } },
+          "then": {
+            "properties": {
+              "href": { "type": "string", "description": "External URL." },
+              "src": { "type": "string", "description": "Container path into assets/." },
+              "title": { "type": "string" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
