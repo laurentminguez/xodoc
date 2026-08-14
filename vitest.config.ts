@@ -8,6 +8,7 @@ export default defineConfig({
     alias: {
       '@xodoc/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
       '@xodoc/render': fileURLToPath(new URL('./packages/render/src/index.ts', import.meta.url)),
+      '@xodoc/mcp': fileURLToPath(new URL('./packages/mcp/src/index.ts', import.meta.url)),
     },
   },
   test: {

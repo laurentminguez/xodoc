@@ -1,0 +1,26 @@
+{
+  "name": "@xodoc/mcp",
+  "version": "0.1.0",
+  "description": "XODOC MCP server: serve any .xodoc to AI agents over the Model Context Protocol — outline, content, fields, search, AI metadata, and integrity verification as tools.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "xodoc-mcp": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@xodoc/core": "0.1.0",
+    "@xodoc/render": "0.1.0",
+    "zod": "^3.25.0"
+  }
+}

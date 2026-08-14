@@ -304,6 +304,7 @@ This repository contains the reference implementation, a TypeScript monorepo:
 | [`@xodoc/core`](packages/core) | Container read/write/verify, mandatory JSON Schema validation on read and write, block-tree utilities, ULID ids, canonical hashing, audit chain append/verify. **This package is the standard**: its behavior defines what a conforming v1 reader/writer does. | ✅ Working |
 | [`@xodoc/render`](packages/render) | Projections: Markdown (the LLM ingestion path) and self-contained themed HTML. | ✅ Working |
 | [`@xodoc/cli`](packages/cli) | `xodoc new / validate / verify / inspect / export` | ✅ Working |
+| [`@xodoc/mcp`](packages/mcp) | MCP server: serve any `.xodoc` to AI agents — document listing, outline, Markdown reads, text search, field inventory, advisory AI metadata, integrity/audit verification. `xodoc-mcp <file-or-dir>` speaks MCP over stdio. | ✅ Working |
 
 The published JSON Schemas live in [`schemas/1.0/`](schemas/1.0) — one per container member (`manifest`, `content`, `fields`, `render`, `ai`, `audit`) — and are embedded into `@xodoc/core` at build time, so the library validates with no runtime filesystem access. Unknown properties are preserved, not stripped.
 
@@ -344,12 +345,18 @@ console.log(toMarkdown(back));            // the LLM path: a trivial tree walk
 
 | Phase | Scope | Status |
 |---|---|---|
-| **0 — Foundation** | Container spec, JSON Schemas, `@xodoc/core` read/write/verify, Markdown + HTML export, CLI, working example | ✅ Done |
+| **0 — Foundation** | Container spec, JSON Schemas, `@xodoc/core` read/write/verify, Markdown + HTML export, CLI, working example, MCP server | ✅ Done |
 | **1 — PDF in, PDF out** | Wrapped PDF import (extraction + field detection), overlay viewer, PDF export with field flattening + certificate page + embedded container (PDF carrier) | Planned |
 | **2 — Fields & signing** | Field engine (validation, roles, conditional rules), signing flow + audit chain end-to-end, DOCX import/export, `ai.json` generation pipeline | Planned |
-| **3 — Connected & editable** | MCP server (any `.xodoc` served to AI agents as resources/tools: outline, sections, fields, search), native block editor, promotion workflow, themes, embeddings search | Planned |
+| **3 — Connected & editable** | Native block editor, promotion workflow, themes, embeddings search | Planned |
 
-The MCP server in Phase 3 completes the "smart file" picture: a document you don't just read but *connect to* — an agent queries its outline, fills its fields, and verifies its audit chain over a standard protocol.
+The MCP server (originally slated for Phase 3, pulled forward because the core made it cheap to build) completes the "smart file" picture: a document you don't just read but *connect to*. Point any MCP-capable agent at a `.xodoc`:
+
+```json
+{ "mcpServers": { "xodoc": { "command": "xodoc-mcp", "args": ["path/to/document.xodoc"] } } }
+```
+
+The agent can then list documents, walk the outline, read any section as Markdown, search the text, inspect fields and roles, and verify the container's hashes and audit chain — with zero conversion, because the file was never opaque to begin with.
 
 ---
 

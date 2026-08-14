@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "gen:schemas": "node scripts/embed-schemas.mjs",
-    "build": "npm run gen:schemas && tsc -b packages/core packages/render packages/cli",
+    "build": "npm run gen:schemas && tsc -b packages/core packages/render packages/cli packages/mcp",
     "test": "npm run build && vitest run",
     "example": "npm run build && node examples/purchase-agreement/build.mjs",
     "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo"
