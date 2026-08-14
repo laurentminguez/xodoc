@@ -1,7 +1,7 @@
 # XODOC specification documents
 
 These are Markdown conversions of the authoritative Word drafts
-(August 2026, Laurent Minguez — Laurent & Partners, confidential):
+(August 2026, working draft):
 
 | File | Source | Status |
 |---|---|---|

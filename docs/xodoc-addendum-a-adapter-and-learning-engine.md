@@ -1,15 +1,14 @@
 XODOC
 Addendum A: XOsign Adapter Mapping & the Learning Engine
-Companion to Specification v1.1 — Draft for Aeriox Review
-Prepared for: Josh / Aeriox Development Team
-Prepared by: Laurent Minguez — Laurent & Partners
-August 2026 — Confidential
+Companion to Specification v1.1 — Working Draft
+Working Draft
+August 2026
 
 # Table of Contents
 
 # Part I — XOsign Adapter Mapping Specification
 ## 1. Purpose
-This addendum defines the translation layer between the XODOC container format and the existing XOsign processing pipeline, so that a PDF converted to a wrapped XODOC plugs directly into the current signing engine with no rewrite. It is written as a fill-in document: every table marked [JOSH] requires the actual XOsign schema values. Once completed, this document IS the adapter implementation plan.
+This addendum defines the translation layer between the XODOC container format and the existing XOsign processing pipeline, so that a PDF converted to a wrapped XODOC plugs directly into the current signing engine with no rewrite. It is written as a fill-in document: every table marked [TBD] requires the actual XOsign schema values. Once completed, this document IS the adapter implementation plan.
 ## 2. Architecture
 PDF upload
 |
@@ -29,7 +28,7 @@ Design rule: during migration, the XOsign database remains the runtime source of
 ## 3. Field Mapping Table
 Map every XOsign field attribute to its fields.json equivalent. Unknown/extra XOsign attributes go into an x-xosign extension namespace inside each field object — nothing is lost, forward compatibility is preserved.
 
-| fields.json (XODOC) | XOsign column [JOSH: confirm] | Notes |
+| fields.json (XODOC) | XOsign column [TBD: confirm] | Notes |
 |---|---|---|
 | id | field_id / uuid — TBD | Stable across sync; never regenerate |
 | type | field_type enum — TBD | Enum translation table required (Sec. 4) |
@@ -44,7 +43,7 @@ Map every XOsign field attribute to its fields.json equivalent. Unknown/extra XO
 
 ## 4. Field Type Enum Translation
 
-| XODOC type | XOsign type [JOSH] | Gaps / behavior notes |
+| XODOC type | XOsign type [TBD] | Gaps / behavior notes |
 |---|---|---|
 | text / textarea | TBD |  |
 | number / currency | TBD | Currency formatting locale? |
@@ -57,11 +56,11 @@ Map every XOsign field attribute to its fields.json equivalent. Unknown/extra XO
 ## 5. Coordinate System Reconciliation
 This is the single most common source of subtle bugs in e-signature integrations. The adapter must normalize exactly once, at the boundary, in both directions.
 - XODOC standard: PDF points (72/inch), origin TOP-LEFT of the page, y increases downward, dimensions in points.
-- [JOSH] XOsign stores: units (points / pixels at N dpi / percentage)? Origin (top-left or PDF-native bottom-left)? Rotation handling for rotated pages?
+- [TBD] XOsign stores: units (points / pixels at N dpi / percentage)? Origin (top-left or PDF-native bottom-left)? Rotation handling for rotated pages?
 - Adapter rule: one pure function each way (xodocToXosign, xosignToXodoc), unit-tested against a golden set of placed fields on real documents, including rotated and mixed-size pages.
 ## 6. Roles & Recipients Mapping
 
-| XODOC concept | XOsign concept [JOSH] | Notes |
+| XODOC concept | XOsign concept [TBD] | Notes |
 |---|---|---|
 | roles[].id | recipient role key — TBD | Stable, not the person |
 | roles[].order | signing_order — TBD | Sequential vs parallel signing |
@@ -70,9 +69,9 @@ This is the single most common source of subtle bugs in e-signature integrations
 
 Key principle: fields.json binds fields to abstract roles; XOsign binds roles to actual people per envelope. The XODOC file stays reusable as a template because it never hard-codes a person.
 ## 7. Event & Audit Mapping
-Every XOsign envelope event appends one entry to audit.json via the adapter. [JOSH] Provide the full event taxonomy; initial mapping:
+Every XOsign envelope event appends one entry to audit.json via the adapter. [TBD] Provide the full event taxonomy; initial mapping:
 
-| XOsign event [JOSH: confirm names] | audit.json event | Payload captured |
+| XOsign event [TBD: confirm names] | audit.json event | Payload captured |
 |---|---|---|
 | envelope created | created | actor, docHash |
 | envelope sent | sent | recipient list, channel (email/SMS) |
@@ -144,7 +143,7 @@ Every document makes the system permanently better. Nothing is wasted.
 
 | Stage | Action | Outcome |
 |---|---|---|
-| Seed (wk 1-2) | Laurent uploads the core Florida forms library + Chosen forms suite; each verified once | Template library covers the highest-frequency documents day one |
+| Seed (wk 1-2) | Seed upload of the core high-frequency forms library; each verified once | Template library covers the highest-frequency documents day one |
 | Calibrate (wk 3-4) | Run eval harness, tune confidence thresholds and cascade escalation points | Auto-accept rate and cost per import optimized |
 | Broaden (wk 5+) | Mass upload of historical PDFs; active learning queue worked down | Coverage expands to the long tail |
 | Compound (ongoing) | Every live XOsign envelope feeds the flywheel automatically | Accuracy curves rise with zero dedicated effort |
